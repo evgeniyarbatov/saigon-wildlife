@@ -1,0 +1,46 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Saigon",
+    "bbox": [
+     10.349,
+     106.364,
+     11.16,
+     107.027
+    ],
+    "area_km2": 6505.3,
+    "generated": "2026-12-23"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       107.027,
+       10.349
+      ],
+      [
+       107.027,
+       11.16
+      ],
+      [
+       106.364,
+       11.16
+      ],
+      [
+       106.364,
+       10.349
+      ],
+      [
+       107.027,
+       10.349
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

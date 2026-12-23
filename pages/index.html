@@ -3,12 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Saigon Wildlife</title>
-<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦎</text></svg>">
+<title>Wildlife</title>
 <style>
   :root {
     --bg: #f7f6f2;
@@ -17,294 +13,306 @@
     --muted: #6b6a63;
     --border: #e4e2da;
     --accent: #2f6b3a;
-    --accent-weak: #e7f0e6;
     --chip: #efece2;
     --link: #1d5da0;
-    --shadow: 0 1px 2px rgba(0,0,0,0.05);
+    --fact: #fff6d6;
+    --fact-border: #f3d77a;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
+    :root {
       --bg: #16160f;
       --panel: #1e1d17;
       --text: #ece9df;
       --muted: #a6a394;
       --border: #34322a;
       --accent: #7fc98c;
-      --accent-weak: #223324;
       --chip: #2a291f;
       --link: #7db8e8;
-      --shadow: 0 1px 2px rgba(0,0,0,0.3);
+      --fact: #2e2a17;
+      --fact-border: #6b5a1f;
     }
   }
-  :root[data-theme="dark"] {
-    --bg: #16160f;
-    --panel: #1e1d17;
-    --text: #ece9df;
-    --muted: #a6a394;
-    --border: #34322a;
-    --accent: #7fc98c;
-    --accent-weak: #223324;
-    --chip: #2a291f;
-    --link: #7db8e8;
-    --shadow: 0 1px 2px rgba(0,0,0,0.3);
-  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-  header { padding: 28px 20px 16px; max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-  h1 { margin: 0 0 4px; font-size: 1.6rem; letter-spacing: -0.01em; }
-  header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
-  .source-link { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 0.85rem; font-weight: 600; white-space: nowrap; text-decoration: none; }
-  .source-link:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px 60px; }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
-  .select-wrap { position: relative; flex: 1 1 auto; min-width: 0; }
-  .select-wrap::after { content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
-  .toolbar select { appearance: none; -webkit-appearance: none; width: 100%; padding: 12px 40px 12px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 0.95rem; font-weight: 600; box-shadow: var(--shadow); cursor: pointer; }
-  .toolbar select:hover { border-color: var(--accent); }
-  .toolbar select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-weak); }
-  .count { flex: 0 0 auto; color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
-  .view-toggle { display: inline-flex; flex: 0 0 auto; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel); box-shadow: var(--shadow); }
-  .view-toggle button { appearance: none; border: 0; background: transparent; color: var(--muted); font-size: 0.85rem; font-weight: 600; padding: 10px 14px; cursor: pointer; }
-  .view-toggle button + button { border-left: 1px solid var(--border); }
-  .view-toggle button:hover { color: var(--text); }
-  .view-toggle button.active { background: var(--accent-weak); color: var(--accent); }
-  .map-wrap { height: min(72vh, 720px); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel); box-shadow: var(--shadow); }
-  @media (max-width: 700px) {
-    .map-wrap { height: min(62vh, 560px); }
-    .leaflet-popup-content img { width: 120px; height: 120px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 12px;
+    max-width: 1200px;
+    margin: 0 auto;
   }
-  #map { width: 100%; height: 100%; }
-  .map-legend { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; box-shadow: var(--shadow); display: flex; gap: 10px; align-items: center; }
-  .map-legend i.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; vertical-align: middle; margin-right: 5px; }
-  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
-  .leaflet-popup-content { margin: 10px 12px; }
-  .leaflet-popup-content img { width: 180px; height: 180px; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 8px; background: var(--chip); }
-  .popup-name { font-size: 0.86rem; margin-bottom: 4px; }
-  .leaflet-bar a { background: var(--panel); color: var(--text); border-bottom-color: var(--border); }
-  .leaflet-bar a:hover { background: var(--accent-weak); }
-  .leaflet-control-attribution { background: var(--panel); color: var(--muted); }
-  .marker-cluster { background: color-mix(in srgb, var(--accent) 28%, transparent); border-radius: 50%; }
-  .marker-cluster div { background: var(--accent); color: var(--bg); width: 30px; height: 30px; margin: 5px; border-radius: 50%; font-weight: 700; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; }
-  .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); box-shadow: var(--shadow); }
-  table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
-  thead th { position: sticky; top: 0; background: var(--panel); text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; white-space: nowrap; color: var(--muted); font-weight: 600; user-select: none; }
-  thead th:hover { color: var(--text); }
-  thead th .arrow { opacity: 0.5; margin-left: 4px; font-size: 0.75em; }
-  tbody td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; max-width: 480px; }
-  tbody tr:last-child td { border-bottom: none; }
-  tbody tr:hover { background: var(--accent-weak); }
-  .thumb { width: 400px; height: 400px; border-radius: 8px; object-fit: cover; display: block; background: var(--chip); }
   a { color: var(--link); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  .sci { font-style: italic; color: var(--muted); }
-  .empty { padding: 40px 12px; text-align: center; color: var(--muted); }
-  footer { max-width: 1100px; margin: 30px auto 0; padding: 0 20px 40px; color: var(--muted); font-size: 0.8rem; }
-  footer a { color: var(--muted); text-decoration: underline; }
+  button { font: inherit; }
+
+  .filters {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    padding: 8px 0 12px;
+    z-index: 10;
+    margin-bottom: 8px;
+  }
+  /* Equal tiles that fill each row, however many groups the area has. */
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    gap: 6px;
+  }
+  .chip-btn {
+    appearance: none;
+    border: 2px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 6px 4px;
+    min-height: 60px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.15;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    text-align: center;
+  }
+  .chip-btn .emoji { font-size: 1.5rem; line-height: 1; }
+  /* On phones the tiles take a lot of room, so let them scroll away with the page. */
+  @media (max-width: 600px) {
+    .filters { position: static; }
+    .chips { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }
+  }
+  .chip-btn:hover, .chip-btn[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  /* One column on phones, as many ~320px columns as fit on bigger screens. */
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  @media (max-width: 700px) { .list { grid-template-columns: 1fr; } }
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border: 1px solid var(--border);
+  }
+  .card img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 70vh;
+    object-fit: cover;
+    display: block;
+    background: var(--chip);
+  }
+  .card figure { margin: 0; position: relative; }
+  .card figcaption {
+    position: absolute; right: 0; bottom: 0; max-width: 100%;
+    padding: 2px 8px; font-size: 0.68rem; color: #eee;
+    background: rgba(0,0,0,0.6); border-top-left-radius: 8px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .card-body { padding: 14px 16px 16px; flex: 1; display: flex; flex-direction: column; }
+  .card h2 {
+    margin: 0 0 6px;
+    font-size: 1.6rem;
+    line-height: 1.2;
+  }
+  .meta { color: var(--muted); font-size: 0.95rem; margin-bottom: 10px; }
+  .fact {
+    background: var(--fact);
+    border: 2px solid var(--fact-border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 1.05rem;
+    line-height: 1.45;
+  }
+  .links { display: flex; gap: 16px; margin-top: auto; padding-top: 12px; font-size: 1rem; font-weight: 600; }
+  .more {
+    display: block; margin: 20px auto 0; padding: 14px 28px; min-height: 48px;
+    border: 2px solid var(--accent); border-radius: 999px; background: var(--panel);
+    color: var(--accent); font-size: 1.05rem; font-weight: 700; cursor: pointer;
+  }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  }
+  .empty { padding: 40px 12px; text-align: center; color: var(--muted); font-size: 1.1rem; }
+  footer {
+    margin-top: 40px;
+    padding: 20px 8px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-align: center;
+  }
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>Saigon Wildlife</h1>
-    <p>iNaturalist observations inside a bounding box of Saigon (Ho Chi Minh City).</p>
-  </div>
-  <a class="source-link" href="https://github.com/evgeniyarbatov/saigon-wildlife" target="_blank" rel="noopener">Source</a>
-</header>
-<div class="wrap">
-  <div class="toolbar">
-    <div class="select-wrap">
-      <select id="groupFilter"><option value="">All groups</option></select>
-    </div>
-    <div class="view-toggle" role="group" aria-label="View">
-      <button type="button" id="viewTable" class="active" aria-pressed="true">Table</button>
-      <button type="button" id="viewMap" aria-pressed="false">Map</button>
-    </div>
-    <span class="count" id="count"></span>
-  </div>
-  <div class="table-scroll" id="tableView">
-    <table id="table">
-      <thead><tr id="headRow"></tr></thead>
-      <tbody id="body"></tbody>
-    </table>
-    <div class="empty" id="empty" style="display:none">No rows match. Run make run locally to fill the CSV.</div>
-  </div>
-  <div class="map-wrap" id="mapView" hidden>
-    <div id="map"></div>
-  </div>
+<div class="filters">
+  <div class="chips" id="chips" role="group" aria-label="Animal groups"></div>
 </div>
+<main>
+  <p class="sr-only" id="status" aria-live="polite"></p>
+  <div class="list" id="list"></div>
+  <button type="button" class="more" id="more" hidden>Show more creatures</button>
+  <div class="empty" id="empty" hidden>Nothing here. Try another button!</div>
+</main>
+
 <footer>
-  Data: observations pulled from <a href="https://www.inaturalist.org" target="_blank" rel="noopener">iNaturalist</a>.
-  Source: <a href="https://github.com/evgeniyarbatov/saigon-wildlife" target="_blank" rel="noopener">saigon-wildlife</a>.
-  Adapted from <a href="https://github.com/evgeniyarbatov/sapa-wildlife" target="_blank" rel="noopener">sapa-wildlife</a>.
+  Photos and sightings from <a href="https://www.inaturalist.org" target="_blank" rel="noopener">iNaturalist</a>.
+  Facts from Wikipedia. Tap “Read more” to learn.
 </footer>
+
 <script>
-const CONFIG = {
-  url: 'data/saigon_observations.csv',
-  columns: ['photo_url','common_name','obs_url'],
-  labels: { photo_url: '', common_name: 'Name', obs_url: 'Link' },
-  render: {
-    photo_url: v => v ? '<img class="thumb" src="' + esc(v) + '" loading="lazy" alt="">' : '',
-    common_name: (v, r) => v
-      ? esc(capitalize(v)) + (r.scientific_name ? ' <span class="sci">(' + esc(r.scientific_name) + ')</span>' : '')
-      : '<span class="sci">' + esc(r.scientific_name) + '</span>',
-    obs_url: v => v ? '<a href="' + esc(v) + '" target="_blank" rel="noopener">iNaturalist</a>' : '',
-  },
-  defaultSort: { col: 'common_name', dir: 'asc' },
+const DATA = { species: 'data/species.json', area: 'data/area.geojson' };
+
+const GROUPS = {
+  Aves:           ['Birds',            '🐦'],
+  Reptilia:       ['Snakes & lizards', '🦎'],
+  Amphibia:       ['Frogs',            '🐸'],
+  Mammalia:       ['Mammals',          '🐒'],
+  Insecta:        ['Bugs',             '🦋'],
+  Arachnida:      ['Spiders',          '🕷️'],
+  Actinopterygii: ['Fish',             '🐟'],
+  Mollusca:       ['Snails',           '🐌'],
+  Animalia:       ['Other critters',   '🦀'],
+  Plantae:        ['Plants',           '🌿'],
+  Fungi:          ['Mushrooms',        '🍄'],
+  Chromista:      ['Seaweed',          '🌊'],
+  Protozoa:       ['Tiny life',        '🦠'],
 };
-let rows = [];
-let sortState = { ...CONFIG.defaultSort };
-let view = 'table';
-let map, markersLayer, mapReady;
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const group = g => GROUPS[g] || ['Other', '🔎'];
+
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const displayName = s => (s.common || '').trim() || s.name;
+const firstSentence = text => {
+  const t = (text || '').trim();
+  if (!t) return '';
+  const m = t.match(/^.+?[.!?](?=\s|$)/);
+  return m ? m[0] : t;
+};
+// iNaturalist photo URLs differ only by the size word.
+const PHOTO_SIZES = [['small', 240], ['medium', 500], ['large', 1024]];
+const sized = (url, size) => (url || '').replace(/\/(square|small|medium|large|original)\./, `/${size}.`);
+const srcset = url => PHOTO_SIZES.map(([size, w]) => `${sized(url, size)} ${w}w`).join(', ');
+
+
+const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'always' });
+function ago(date) {
+  const days = Math.round((Date.parse(date) - Date.now()) / 86400000);
+  if (Number.isNaN(days)) return '';
+  const n = Math.abs(days);
+  if (n === 0) return 'today';
+  if (days === -1) return 'yesterday';
+  if (n < 7) return rtf.format(days, 'day');
+  if (n < 60) return rtf.format(Math.round(days / 7), 'week');
+  if (n < 730) return rtf.format(Math.round(days / 30), 'month');
+  return rtf.format(Math.round(days / 365), 'year');
 }
-function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
-function dedupeByName(data) {
-  const latest = new Map();
-  for (const r of data) {
-    const key = r.scientific_name || r.common_name;
-    const prev = latest.get(key);
-    if (!prev || (r.observed_on || '') > (prev.observed_on || '')) latest.set(key, r);
-  }
-  return [...latest.values()];
-}
-async function loadDataset() {
-  const res = await fetch(CONFIG.url);
-  const text = await res.text();
-  const parsed = Papa.parse(text, { header: true, skipEmptyLines: true });
-  return dedupeByName(parsed.data).filter(r => r.photo_url);
-}
-function populateGroupFilter(data) {
-  const sel = document.getElementById('groupFilter');
+
+const PAGE = 20;
+// Load the next batch a little before the reader reaches the "Show more" button.
+const moreObserver = new IntersectionObserver(entries => {
+  if (entries.some(e => e.isIntersecting) && !$('more').hidden) showMore();
+}, { rootMargin: '600px' });
+const state = { species: [], group: '', list: [], shown: 0 };
+
+const visibleSpecies = () => state.species.filter(s => !state.group || s.group === state.group);
+
+function renderChips() {
   const counts = new Map();
-  for (const r of data) { if (!r.group) continue; counts.set(r.group, (counts.get(r.group) || 0) + 1); }
-  const groups = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-  sel.innerHTML = '<option value="">All groups (' + data.length + ')</option>';
-  for (const [g, count] of groups) {
-    const opt = document.createElement('option');
-    opt.value = g; opt.textContent = g + ' (' + count + ')';
-    sel.appendChild(opt);
+  for (const s of state.species) counts.set(s.group, (counts.get(s.group) || 0) + 1);
+  const order = Object.keys(GROUPS);
+  const groups = [...counts.keys()].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+  const chip = (g, emoji, label) =>
+    `<button type="button" class="chip-btn" data-group="${esc(g)}" aria-pressed="false"><span class="emoji" aria-hidden="true">${emoji}</span><span>${esc(label)}</span></button>`;
+  $('chips').innerHTML = chip('', '✨', 'Everything') +
+    groups.map(g => chip(g, group(g)[1], group(g)[0])).join('');
+}
+
+function card(s) {
+  const url = s.photos[0]?.url;
+  const name = displayName(s);
+  const fact = (s.facts && s.facts[0]) || firstSentence(s.summary);
+  const when = s.last_seen ? ago(s.last_seen) : '';
+  const seen = (s.count > 1 ? `Seen ${s.count} times` : 'Seen once') + (when ? ` · last seen ${when}` : '');
+  return `
+    <article class="card" aria-labelledby="n${s.id}">
+      ${url ? `<figure><img src="${esc(sized(url, 'medium'))}" srcset="${esc(srcset(url))}"
+          sizes="(max-width: 700px) 100vw, 400px" loading="lazy" decoding="async" alt="${esc(name)}">
+        ${s.photos[0].attribution ? `<figcaption>${esc(s.photos[0].attribution)}</figcaption>` : ''}</figure>` : ''}
+      <div class="card-body">
+        <h2 id="n${s.id}">${esc(name)}</h2>
+        <div class="meta">${group(s.group)[1]} ${group(s.group)[0]} · ${esc(seen)}</div>
+        ${fact ? `<div class="fact">💡 ${esc(fact)}</div>` : ''}
+        <div class="links">
+          ${s.wikipedia ? `<a href="${esc(s.wikipedia)}" target="_blank" rel="noopener">Read more</a>` : ''}
+          <a href="${esc(s.taxon_url)}" target="_blank" rel="noopener">See on iNaturalist</a>
+        </div>
+      </div>
+    </article>`;
+}
+
+function showMore() {
+  const next = state.list.slice(state.shown, state.shown + PAGE);
+  $('list').insertAdjacentHTML('beforeend', next.map(card).join(''));
+  state.shown += next.length;
+  $('more').hidden = state.shown >= state.list.length;
+  // Re-observe so a button that is still in view triggers the next batch too.
+  moreObserver.unobserve($('more'));
+  if (!$('more').hidden) moreObserver.observe($('more'));
+}
+
+function render() {
+  state.list = visibleSpecies();
+  state.shown = 0;
+  $('list').innerHTML = '';
+  $('empty').hidden = state.list.length > 0;
+  const n = state.list.length;
+  $('status').textContent = n === 1 ? '1 creature' : `${n} creatures`;
+  for (const b of $('chips').querySelectorAll('.chip-btn')) {
+    b.setAttribute('aria-pressed', String(b.dataset.group === state.group));
   }
+  showMore();
 }
-function filteredRows() {
-  const group = document.getElementById('groupFilter').value;
-  return group ? rows.filter(r => r.group === group) : rows;
+
+// Bring the top of the list back into view after changing filters.
+function toListTop() {
+  const top = $('list').getBoundingClientRect().top + window.scrollY;
+  const filters = document.querySelector('.filters').offsetHeight;
+  if (window.scrollY > top - filters) window.scrollTo({ top: Math.max(0, top - filters), behavior: 'smooth' });
 }
-function mappable(r) {
-  if (r.coords_obscured === 'yes') return false;
-  return Number.isFinite(parseFloat(r.lat)) && Number.isFinite(parseFloat(r.lon));
-}
-function popupHtml(r) {
-  const name = CONFIG.render.common_name(r.common_name, r);
-  const img = r.photo_url ? '<img src="' + esc(r.photo_url) + '" alt="">' : '';
-  const link = CONFIG.render.obs_url(r.obs_url);
-  return img + '<div class="popup-name">' + name + '</div>' + link;
-}
-function renderMarkers() {
-  if (!map || !markersLayer) return;
-  markersLayer.clearLayers();
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2f6b3a';
-  const pts = [];
-  for (const r of filteredRows()) {
-    if (!mappable(r)) continue;
-    const latlng = [parseFloat(r.lat), parseFloat(r.lon)];
-    L.circleMarker(latlng, { radius: 6, color: '#fff', weight: 1, fillColor: accent, fillOpacity: 0.9 })
-      .bindPopup(popupHtml(r), { maxWidth: 220 })
-      .addTo(markersLayer);
-    pts.push(latlng);
-  }
-  if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [24, 24] });
-}
-async function initMap() {
-  map = L.map('map', { scrollWheelZoom: true, maxZoom: 19 }).setView([10.7545, 106.6955], 11);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    maxZoom: 19,
-  }).addTo(map);
-  markersLayer = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 40 });
-  map.addLayer(markersLayer);
-  const legend = L.control({ position: 'bottomleft' });
-  legend.onAdd = () => {
-    const d = L.DomUtil.create('div', 'map-legend');
-    d.innerHTML = '<span><i class="dot" style="background:var(--accent)"></i>Species</span>';
-    return d;
-  };
-  legend.addTo(map);
-  renderMarkers();
-}
-function setView(next) {
-  view = next;
-  const isMap = next === 'map';
-  document.getElementById('tableView').hidden = isMap;
-  document.getElementById('mapView').hidden = !isMap;
-  document.getElementById('viewTable').classList.toggle('active', !isMap);
-  document.getElementById('viewMap').classList.toggle('active', isMap);
-  document.getElementById('viewTable').setAttribute('aria-pressed', String(!isMap));
-  document.getElementById('viewMap').setAttribute('aria-pressed', String(isMap));
-  if (isMap) {
-    if (!mapReady) mapReady = initMap();
-    Promise.resolve(mapReady).then(() => { map.invalidateSize(); renderMarkers(); });
-  }
-}
-function sortValue(r, col) {
-  if (col === 'common_name') return r.common_name || r.scientific_name || '';
-  return r[col] ?? '';
-}
-function sortRows(data, col, dir, numeric) {
-  const mult = dir === 'asc' ? 1 : -1;
-  return [...data].sort((a, b) => {
-    let av = sortValue(a, col), bv = sortValue(b, col);
-    if (numeric) { av = parseFloat(av) || 0; bv = parseFloat(bv) || 0; return (av - bv) * mult; }
-    return String(av).localeCompare(String(bv)) * mult;
-  });
-}
-function renderHead() {
-  const headRow = document.getElementById('headRow');
-  headRow.innerHTML = '';
-  for (const col of CONFIG.columns) {
-    const th = document.createElement('th');
-    const label = CONFIG.labels[col] ?? (col.charAt(0).toUpperCase() + col.slice(1).replace(/_/g, ' '));
-    th.dataset.col = col;
-    th.innerHTML = label + (sortState.col === col ? '<span class="arrow">' + (sortState.dir === 'asc' ? 'A' : 'D') + '</span>' : '');
-    th.addEventListener('click', () => {
-      sortState = { col, dir: sortState.col === col && sortState.dir === 'asc' ? 'desc' : 'asc' };
-      renderBody(); renderHead();
-    });
-    headRow.appendChild(th);
-  }
-}
-function renderBody() {
-  let data = filteredRows();
-  if (sortState.col) data = sortRows(data, sortState.col, sortState.dir, sortState.numeric);
-  const body = document.getElementById('body');
-  const empty = document.getElementById('empty');
-  body.innerHTML = '';
-  document.getElementById('count').textContent = data.length.toLocaleString() + ' / ' + rows.length.toLocaleString() + ' rows';
-  if (view === 'map') renderMarkers();
-  if (!data.length) { empty.style.display = 'block'; return; }
-  empty.style.display = 'none';
-  const frag = document.createDocumentFragment();
-  for (const r of data) {
-    const tr = document.createElement('tr');
-    for (const col of CONFIG.columns) {
-      const td = document.createElement('td');
-      const renderer = CONFIG.render[col];
-      td.innerHTML = renderer ? renderer(r[col], r) : esc(r[col]);
-      tr.appendChild(td);
-    }
-    frag.appendChild(tr);
-  }
-  body.appendChild(frag);
-}
+
 async function init() {
-  rows = await loadDataset();
-  populateGroupFilter(rows);
-  renderHead();
-  renderBody();
+  fetch(DATA.area).then(r => r.json()).then(a => {
+    const name = a.features?.[0]?.properties?.name;
+    if (name) document.title = `${name} wildlife`;
+  }).catch(() => {});
+  const data = await fetch(DATA.species).then(r => r.json());
+  state.species = data.species.filter(s => s.photos.length);
+  renderChips();
+  render();
 }
-document.getElementById('groupFilter').addEventListener('change', renderBody);
-document.getElementById('viewTable').addEventListener('click', () => setView('table'));
-document.getElementById('viewMap').addEventListener('click', () => setView('map'));
+
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip-btn');
+  if (b) { state.group = b.dataset.group; render(); toListTop(); }
+});
+$('more').addEventListener('click', showMore);
+
 init();
 </script>
 </body>
