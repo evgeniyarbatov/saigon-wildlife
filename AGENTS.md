@@ -108,3 +108,10 @@ repo's Pages source must be set to "GitHub Actions".
 - Be polite to the iNaturalist API: keep the pauses between pages, retry with backoff on
   429/5xx, and keep the descriptive User-Agent without personal contact details.
 - Commit generated data as separate `data:` commits from code changes.
+
+## Before you finish a change
+
+- Search for functions, files, settings and dependencies the change left unused, and delete them. Don't comment code out.
+- In the same commit, correct whatever the change made wrong in `README.md`, `docs/` and this file. Fix stale lines you come across.
+- If the project's purpose or audience changed, rewrite the opening of `README.md` and this file, and propose a new GitHub description.
+- Run the tests. The `upkeep` workflow also fails on broken doc links, documented `make` targets that don't exist, and unused Python code.
