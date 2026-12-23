@@ -1,67 +1,108 @@
-# saigon-wildlife
+# iNaturalist Wildlife Explorer
 
-A small tool that pulls **iNaturalist observations inside a bounding box of Saigon**
-(Ho Chi Minh City), so you can browse what has been recorded in the city.
+**See what lives along your hiking and trail-running routes.** Point it at a folder of GPX files
+and it draws one area around all of them, pulls every iNaturalist species recorded inside that
+area, and publishes a simple species-card site on GitHub Pages. Your GPX tracks never leave your
+machine. Only the area outline is published.
 
-Adapted from [sapa-wildlife](https://github.com/evgeniyarbatov/sapa-wildlife). This variant
-does **not** parse a GPX corridor — it queries the city box directly.
+**Live example:** [Núi Dinh wildlife](https://evgeniyarbatov.github.io/inaturalist-wildlife/)
+(224 species around a cluster of hikes near Bà Rịa, Vietnam)
 
-**`scripts/inat_corridor.py`** pulls iNaturalist observations for a lat/lon box.
-**`pages/`** holds the published site (GitHub Pages, deployed by `.github/workflows/pages.yml`)
-and the CSV data it reads.
+It's built for **curious kids** (and the grown-ups hiking with them):
 
-Site: https://evgeniyarbatov.github.io/saigon-wildlife/
+- scrollable species cards, most-seen first, each with a big photo, the name and how often it
+  was seen here (one column on phones, a grid on bigger screens)
+- big emoji group buttons (🐦 Birds, 🐸 Frogs, 🦋 Bugs…) in a tidy grid
+- a **💡** fact picked from Wikipedia
+- **Read more** (Wikipedia) and **See on iNaturalist** links for the grown-up details
 
-## Quickstart (uv)
+![Species cards](docs/screenshot-grid.jpg)
+
+## Make your own (fork → ingest → push)
+
+No server and no build step. A fork of this repo is your own public site.
+
+1. **Fork** this repo on GitHub (**Fork** button, top right). Forks of a public repo are public,
+   so your site will be too. You can rename the fork, e.g. `dolomites-wildlife`.
+2. **Turn on Pages in your fork:** **Settings → Pages → Build and deployment → Source: GitHub
+   Actions**.
+3. **Turn on Actions in your fork:** open the **Actions** tab and click *"I understand my
+   workflows, go ahead and enable them"*. GitHub turns workflows off in new forks.
+4. **Clone and ingest your GPX files.** You need [uv](https://docs.astral.sh/uv/) and,
+   optionally, [Claude Code](https://claude.com/claude-code).
+   ```bash
+   git clone git@github.com:<you>/inaturalist-wildlife.git
+   cd inaturalist-wildlife
+   claude
+   > /ingest-gpx ~/path/to/my-gpx-folder
+   ```
+   Or skip Claude and use make:
+   ```bash
+   make area GPX_DIR=~/path/to/my-gpx-folder NAME="Dolomites" BUFFER=3
+   make fetch
+   make serve        # preview at http://localhost:8000
+   ```
+   No GPX files? Use a latitude/longitude box, south-west corner first:
+   ```bash
+   make area BBOX="45.0 7.0 45.2 7.3" NAME="My City"
+   ```
+5. **Commit and push** the two data files:
+   ```bash
+   git add pages/data/area.geojson pages/data/species.json
+   git commit -m "data: my area"
+   git push
+   ```
+   The *Deploy GitHub Pages* workflow runs and your site goes live at
+   `https://<you>.github.io/<repo-name>/`. The page title comes from your area name and the
+   group buttons from your species, so you don't need to edit any code.
+
+To refresh the species later, run `make fetch` (or `/ingest-gpx` again) and push.
+
+## How the area is built
+
+With `BBOX` the area is exactly that box. With GPX files:
+
+- Every track point from every `*.gpx` in the folder (subfolders included) is reprojected to
+  the local UTM zone, so distances are real metres.
+- Those points are wrapped in a **convex hull** and buffered by `BUFFER` km (default 3). That
+  covers the ground between and around your routes, not just thin strips along them, and the
+  outline doesn't trace your tracks.
+- iNaturalist is queried for the area's bounding box. The pipeline pages by observation id, so
+  there's no 10k-result cap. Each observation is then clipped to the polygon.
+- Records whose location iNat obscures (many threatened species are blurred by ~20 km) can't
+  be clipped honestly, so they're all kept.
+- The pipeline then fetches photos, taxonomy, Wikipedia summary and conservation status per
+  species in batches.
+- Finally it reads each species' full English Wikipedia article and keeps up to 3 short,
+  kid-friendly sentences: size, food, venom, night life and so on beat naming trivia. Taxonomy
+  and etymology sections are skipped. Wikipedia rate-limits this step, so it can take a few
+  minutes.
+
+| Option   | Default    | Meaning                                                              |
+|----------|------------|----------------------------------------------------------------------|
+| `BUFFER` | `3`        | km around the hull. Use 1–2 for one long linear route, 5–10 for a sparse area. |
+| `TAXON`  | all        | `birds`, `reptiles`, `amphibians`, `snakes`, `mammals`, `insects`, `plants`, `fungi` |
+| `QUALITY`| `research` | `research`, `needs_id`, `casual` or `any`                             |
+
+## Privacy
+
+- `*.gpx` is in `.gitignore`. GPX files are read from wherever they are and never copied in.
+- Published: the buffered hull polygon, the area name, the number of GPX files and the
+  iNaturalist data.
+- Not published: track points, route lines, file names, timestamps.
+
+## Development
 
 ```bash
-make run
+make setup   # uv sync
+make test    # offline unit tests
+make lint    # ruff
 ```
 
-Default box (Ho Chi Minh City envelope):
+See [AGENTS.md](AGENTS.md) for the architecture and the conventions for coding agents.
 
-```
-SWLAT=10.349  SWLON=106.364  NELAT=11.160  NELON=107.027
-```
+## Credits
 
-Override if you want a tighter inner-city window:
-
-```bash
-make run SWLAT=10.72 SWLON=106.62 NELAT=10.88 NELON=106.85
-```
-
-`uv` handles the Python version and dependencies — no manual venv.
-
-## Make targets
-
-| target        | what it does |
-|---------------|--------------|
-| `make help`   | list targets |
-| `make setup`| create the venv + install deps (`uv sync`) |
-| `make run`    | pull observations for the Saigon bounding box |
-| `make lint` / `make fmt` | ruff |
-
-Each run writes `pages/data/saigon_observations.csv`, one row per sighting.
-
-## How the query works
-
-iNaturalist's public API has no polygon filter, so the script:
-
-1. uses a fixed Saigon bounding box (or `--bbox SWLAT SWLON NELAT NELON`),
-2. queries the iNat API for that box (cursor-paginated, no 10k cap),
-3. writes every in-box observation to CSV.
-
-GPX corridor clipping is still in the script if you pass `--gpx`, but it is not used here.
-
-## Caveats
-
-- **Obscured coordinates.** iNaturalist randomises locations (~20 km) for many threatened
-  taxa. Those are flagged `coords_obscured`; treat them as "in the region", not a precise pin.
-- Set your email in the `USER_AGENT` string before a large pull — it's the polite thing.
-- The full city box is large. A first pull can take a while and return many rows.
-
-## Data & attribution
-
-Observation data from **iNaturalist** (contributor-licensed; check per-observation licences
-before reuse). A GBIF variant of the box query (DOI-citable occurrence downloads) is a
-straightforward endpoint swap.
+Observations and photos come from [iNaturalist](https://www.inaturalist.org) contributors under
+the licences shown with each photo. Check them before reusing anything. Summaries and facts come from
+Wikipedia. The code is MIT-licensed.

@@ -1,20 +1,17 @@
-# saigon-wildlife --- iNaturalist bounding-box tool
-UV     ?= uv
-OUT    ?= pages/data/saigon
-TAXON  ?=
-
-# Ho Chi Minh City / Saigon (OSM-style city envelope)
-# SWLAT SWLON NELAT NELON
-SWLAT  ?= 10.349
-SWLON  ?= 106.364
-NELAT  ?= 11.160
-NELON  ?= 107.027
+# inaturalist-wildlife --- GPX or bounding-box area -> iNaturalist species explorer
+UV      ?= uv
+BUFFER  ?= 3
+GPX_DIR ?=
+BBOX    ?=
+NAME    ?=
+TAXON   ?=
+QUALITY ?= research
 
 TAXON_ARG := $(if $(TAXON),--taxon $(TAXON),)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup run test lint fmt
+.PHONY: help setup area fetch run serve test lint fmt
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -23,8 +20,18 @@ help: ## Show this help
 setup: ## Create the venv and install deps with uv
 	$(UV) sync
 
-run: setup ## City box: make run [TAXON=birds] [SWLAT=... SWLON=... NELAT=... NELON=...]
-	$(UV) run python scripts/inat_corridor.py --bbox $(SWLAT) $(SWLON) $(NELAT) $(NELON) $(TAXON_ARG) --out-prefix "$(OUT)"
+area: setup ## Build area: make area GPX_DIR=~/gpx/trip NAME="Trip" [BUFFER=3], or BBOX="SWLAT SWLON NELAT NELON"
+	@test -n "$(GPX_DIR)$(BBOX)" || { echo "Set GPX_DIR=path/to/gpx/folder or BBOX=\"SWLAT SWLON NELAT NELON\""; exit 1; }
+	@test -n "$(NAME)" || { echo "Set NAME=\"Area name\""; exit 1; }
+	$(UV) run python scripts/wildlife.py area $(if $(BBOX),--bbox $(BBOX),"$(GPX_DIR)") --name "$(NAME)" --buffer $(BUFFER)
+
+fetch: setup ## Pull species for the area: make fetch [TAXON=birds] [QUALITY=research]
+	$(UV) run python scripts/wildlife.py fetch --quality $(QUALITY) $(TAXON_ARG)
+
+run: area fetch ## area + fetch in one go
+
+serve: ## Preview the site at http://localhost:8000
+	cd pages && python3 -m http.server 8000
 
 test: setup ## Run unit tests (offline)
 	$(UV) run python -m unittest discover -s tests
